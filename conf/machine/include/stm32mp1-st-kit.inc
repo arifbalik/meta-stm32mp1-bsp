@@ -1,7 +1,8 @@
-# Common to ST's STM32MP1 kits: every one boots from its microSD slot (boot switches, see the kit's user manual)
+# Common to ST's STM32MP1 kits: every one boots from its microSD slot (boot switches, see the kit's user manual),
+# and from USB to program it from a PC (meta-stm32mp1's docs/programming.md)
 MACHINE_FEATURES = "serial usbhost usbgadget ext2 vfat rtc"
 
-STM32MP_BOOT_DEVICES ?= "SDMMC"
+STM32MP_BOOT_DEVICES ?= "SDMMC USB_PROGRAMMER"
 IMAGE_FSTYPES ?= "wic wic.bmap"
 WKS_FILE ?= "stm32mp1-sdcard.wks.in"
 

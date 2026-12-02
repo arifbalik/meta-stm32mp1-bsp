@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR BSD-3-Clause
+/* U-Boot additions to stm32mp135f-dk-plus.dts: upstream's for the kit */
+#include "stm32mp135f-dk-u-boot.dtsi"
+
+/* U-Boot reads the user buttons at boot (PA13 User-2, PA14 User-1); Linux leaves both pins to the LEDs */
+&{/gpio-keys} {
+	status = "okay";
+};

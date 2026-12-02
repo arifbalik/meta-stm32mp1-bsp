@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: (GPL-2.0-or-later OR BSD-3-Clause)
+/* STM32MP135F-DK, OP-TEE: upstream's kit, plus what this layer's Linux device tree needs */
+#include "stm32mp135f-dk.dts"
+
+/*
+ * PD7 is MCO1, the camera bridge's (MIPID02) 24 MHz clock: upstream makes the pin secure but never muxes it, so
+ * the bridge got no clock. OP-TEE still turns MCO1 on (CLK_MCO1_HSE); the pin goes to Linux, which muxes it.
+ */
+&gpiod {
+	/delete-property/ st,protreg;
+};
+
+/*
+ * The second Ethernet PHY runs from the PMIC's v3v3_sw switch (also the display's supply), which nothing turns on
+ * before Linux: keep it on from boot, for U-Boot's and Linux's eth1.
+ */
+&v3v3_sw {
+	regulator-always-on;
+};

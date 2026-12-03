@@ -7,9 +7,11 @@
 # through one lock file, and each job removes its build output when it ends.
 name: CI
 
+# master runs only on demand (gh workflow run CI --ref master): it follows the upstream master branches, which do
+# not always parse together
 on:
   push:
-    branches: [blacksail, master]
+    branches: [blacksail]
   workflow_dispatch:
 
 env:

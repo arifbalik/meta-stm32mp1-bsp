@@ -22,7 +22,7 @@ branches for development and is not a supported version.
 ## Vulnerabilities elsewhere
 
 A vulnerability in the SoC support (the boot chain, the kernel configuration, the image layouts) belongs to
-[meta-stm32mp1](https://github.com/arifbalik/meta-stm32mp1). Its README says how to report it, to the same
+[meta-stm32mp1](https://github.com/arifbalik/meta-stm32mp1). Its SECURITY.md says how to report it, to the same
 maintainer.
 
 This layer builds upstream sources. Report a vulnerability in one of them to that project, following its own

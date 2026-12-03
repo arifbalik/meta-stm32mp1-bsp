@@ -146,6 +146,8 @@ pages explain each one:
 | `fip-encrypt` | off | Trusted boot, and OP-TEE encrypted in the FIP. STM32MP13 only. The key is `FIP_ENC_KEY` and the nonce is `FIP_ENC_NONCE`. The default key is all zeros, which is what a new device has in its fuses, so the image boots without a fuse write. |
 | `optee-hardened` | off | Builds OP-TEE with three development defaults off: fuse writes from U-Boot and Linux, the core's debug checks, and the embedded tests. Leave it off to run `xtest`, which needs the embedded tests. |
 | `rpmb` | off | Builds OP-TEE with its RPMB file system, for a board with an eMMC, and tee-supplicant without its RPMB emulation, so the data goes to the eMMC. `RPMB_DEV_ID` is the eMMC's number in Linux, 1 by default. The option does not program the RPMB key. |
+| `signed-fit` | off | Trusted boot, and U-Boot boots only a signed FIT image of the kernel and its device tree, with a fixed boot command and no stored environment. The build makes the signing key in `build/fit-keys` the first time. For your own key, set `UBOOT_SIGN_KEYDIR`, `UBOOT_SIGN_KEYNAME` and `FIT_GENERATE_KEYS = "0"`. |
+| `rt` | off | The PREEMPT_RT kernel (`linux-yocto-rt`), with `rt-tests` and `stress-ng` in the image to measure latency. |
 | `uart-programmer` | off | Also builds the BL2 that the boot ROM loads over UART. |
 | `gpu` | off | Builds mesa with the etnaviv driver, for the STM32MP157's GPU. It has an effect only in an image with graphics. |
 

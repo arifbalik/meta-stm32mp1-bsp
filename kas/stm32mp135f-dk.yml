@@ -112,6 +112,12 @@ local_conf_header:
     EXTRA_OEMAKE:append:pn-optee-os:rpmb = "${OPTEE_RPMB}"
     EXTRA_OEMAKE:append:pn-optee-os-tadevkit:rpmb = "${OPTEE_RPMB}"
     EXTRA_OECMAKE:append:pn-optee-client:rpmb = " -DRPMB_EMU=OFF"
+  signed-fit: |
+    STM32MP_TRUSTED_BOARD_BOOT:signed-fit = "1"
+    STM32MP_SIGNED_FIT:signed-fit = "1"
+  rt: |
+    PREFERRED_PROVIDER_virtual/kernel:rt = "linux-yocto-rt"
+    IMAGE_INSTALL:append:rt = " rt-tests stress-ng"
   uart-programmer: |
     STM32MP_BOOT_DEVICES:append:uart-programmer = " UART_PROGRAMMER"
   gpu: |

@@ -1,12 +1,12 @@
 #Opt	Id	Name	Type	IP	Offset	Binary
--	0x01	fsbl-boot	Binary	none	0x0	tf-a-stm32mp157c-ev1-usb_programmer.stm32
+-	0x01	fsbl-boot	Binary	none	0x0	tf-a-stm32mp157f-ev1-usb_programmer.stm32
 -	0x03	fip-boot	FIP	none	0x0	fip.bin
-P	0x04	fsbl1	Binary	nor0	0x00000000	tf-a-stm32mp157c-ev1-spi_nor.stm32
-P	0x05	fsbl2	Binary	nor0	0x00040000	tf-a-stm32mp157c-ev1-spi_nor.stm32
+P	0x04	fsbl1	Binary	nor0	0x00000000	tf-a-stm32mp157f-ev1-spi_nor.stm32
+P	0x05	fsbl2	Binary	nor0	0x00040000	tf-a-stm32mp157f-ev1-spi_nor.stm32
 PED	0x06	metadata1	FWU_MDATA	nor0	0x00080000	none
 PED	0x07	metadata2	FWU_MDATA	nor0	0x000c0000	none
 P	0x08	fip-a	FIP	nor0	0x00100000	fip.bin
 PED	0x09	fip-b	FIP	nor0	0x00500000	none
 PED	0x0a	u-boot-env	ENV	nor0	0x00900000	none
 PE	0x0b	nor-user	FileSystem	nor0	0x00980000	none
-P	0x10	sdcard	RawImage	mmc0	0x0	<image>-stm32mp157c-ev1.rootfs.wic
+P	0x10	sdcard	RawImage	mmc0	0x0	<image>-stm32mp157f-ev1.rootfs.wic

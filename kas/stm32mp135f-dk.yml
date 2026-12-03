@@ -10,7 +10,7 @@ repos:
     url: https://github.com/arifbalik/meta-stm32mp1
     branch: master
 
-  meta-stm32mp1-st:
+  meta-stm32mp1-bsp:
 
   bitbake:
     url: https://git.openembedded.org/bitbake

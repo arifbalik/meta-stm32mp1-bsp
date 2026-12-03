@@ -1,11 +1,8 @@
-require stm32mp135f-dk-plus.inc
+require kit-device-trees.inc
 
 SRC_URI:append:stm32mp135f-dk = " file://stm32mp135f-dk.cfg"
 
-# the MP15 kits with an Ethernet PHY or a camera; the path is per machine, as in stm32mp135f-dk-plus.inc
-FILESEXTRAPATHS:prepend:stm32mp157a-dk1 := "${THISDIR}/files:"
-FILESEXTRAPATHS:prepend:stm32mp157c-dk2 := "${THISDIR}/files:"
-FILESEXTRAPATHS:prepend:stm32mp157c-ev1 := "${THISDIR}/files:"
-SRC_URI:append:stm32mp157a-dk1 = " file://stm32mp157-kits.cfg"
-SRC_URI:append:stm32mp157c-dk2 = " file://stm32mp157-kits.cfg"
-SRC_URI:append:stm32mp157c-ev1 = " file://stm32mp157-kits.cfg"
+# the STM32MP157F kits; the path is per machine, as in kit-device-trees.inc
+FILESEXTRAPATHS:prepend:stm32mp157f-dk2 := "${THISDIR}/files:"
+SRC_URI:append:stm32mp157f-dk2 = " file://stm32mp157-kits.cfg"
+SRC_URI:append:stm32mp157f-ev1 = " file://stm32mp157-kits.cfg"

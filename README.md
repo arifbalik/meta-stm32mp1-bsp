@@ -1,9 +1,10 @@
-# meta-stm32mp1-st
+# meta-stm32mp1-bsp
 
-Yocto Project machines for STMicroelectronics' STM32MP1 Discovery kits and evaluation boards, built from
-upstream TF-A, OP-TEE, U-Boot and Linux on top of [meta-stm32mp1].
+Yocto Project machines for STM32MP1 boards, built from upstream TF-A, OP-TEE, U-Boot and Linux on top of
+[meta-stm32mp1]. It has STMicroelectronics' current Discovery kits and evaluation board, and it takes other
+vendors' STM32MP1 boards too.
 
-Each machine is named after the kit's upstream device tree: `MACHINE = "stm32mp135f-dk"` builds for an
+Each machine is named after the board's upstream device tree: `MACHINE = "stm32mp135f-dk"` builds for an
 STM32MP135F-DK.
 
 This layer also has a ready-to-build [kas](https://kas.readthedocs.io) configuration, `kas/stm32mp135f-dk.yml`. It
@@ -11,25 +12,24 @@ builds a reference image for the STM32MP135F-DK: the whole boot chain (TF-A BL2,
 from its upstream project, with trusted boot of the FIP, a firmware TPM and kernel trusted keys sealed by OP-TEE
 ready to switch on.
 
-## Supported kits
+## Boards
 
-| `MACHINE` | Kit | Boot devices |
+| `MACHINE` | Board | Boot devices |
 |---|---|---|
-| `stm32mp135f-dk` | STM32MP135F Discovery kit | microSD |
-| `stm32mp157a-dk1` | STM32MP157A Discovery kit | microSD |
-| `stm32mp157c-dk2` | STM32MP157C Discovery kit (display, Wi-Fi/Bluetooth) | microSD |
-| `stm32mp157c-ed1` | STM32MP157C evaluation daughterboard | microSD, eMMC |
-| `stm32mp157c-ev1` | STM32MP157C evaluation board (ED1 on its motherboard) | microSD, eMMC, Quad-SPI NOR, NAND |
+| `stm32mp135f-dk` | ST's STM32MP135F Discovery kit | microSD |
+| `stm32mp157f-dk2` | ST's STM32MP157F Discovery kit (display, Wi-Fi/Bluetooth) | microSD |
+| `stm32mp157f-ev1` | ST's STM32MP157F evaluation board | microSD, eMMC, Quad-SPI NOR, NAND |
+
+ST's older STM32MP1 kits (STM32MP157A-DK1, STM32MP157C-DK2, STM32MP157C-ED1 and STM32MP157C-EV1) are obsolete or
+not recommended for new designs, and this layer does not support them.
 
 The device trees each stage builds:
 
-| `MACHINE` | TF-A | OP-TEE, U-Boot, Linux |
-|---|---|---|
-| `stm32mp135f-dk` | `stm32mp135f-dk` | `stm32mp135f-dk-plus` (this layer: upstream's tree plus what the kit needs) |
-| `stm32mp157a-dk1` | `stm32mp157a-dk1` | `stm32mp157a-dk1-scmi` |
-| `stm32mp157c-dk2` | `stm32mp157c-dk2` | `stm32mp157c-dk2-scmi` |
-| `stm32mp157c-ed1` | `stm32mp157c-ed1` | `stm32mp157c-ed1-scmi` |
-| `stm32mp157c-ev1` | `stm32mp157c-ev1` | `stm32mp157c-ev1-scmi` |
+| `MACHINE` | TF-A | OP-TEE | U-Boot, Linux |
+|---|---|---|---|
+| `stm32mp135f-dk` | `stm32mp135f-dk` | `stm32mp135f-dk-plus` (this layer) | `stm32mp135f-dk-plus` (this layer: upstream's tree plus what the kit needs) |
+| `stm32mp157f-dk2` | `stm32mp157f-dk2` | `stm32mp157c-dk2-scmi` | `stm32mp157f-dk2` |
+| `stm32mp157f-ev1` | `stm32mp157f-ev1` | `stm32mp157c-ev1-scmi` | `stm32mp157f-ev1` (this layer) |
 
 ## Quick start with kas
 
@@ -45,8 +45,8 @@ The device trees each stage builds:
 
 ```bash
 mkdir stm32mp1 && cd stm32mp1
-git clone -b blacksail https://github.com/arifbalik/meta-stm32mp1-st
-kas-container build meta-stm32mp1-st/kas/stm32mp135f-dk.yml
+git clone -b blacksail https://github.com/arifbalik/meta-stm32mp1-bsp
+kas-container build meta-stm32mp1-bsp/kas/stm32mp135f-dk.yml
 ```
 
 kas checks out meta-stm32mp1, bitbake, OpenEmbedded-Core, meta-arm and meta-openembedded into the directory it
@@ -94,8 +94,8 @@ Everything lands in `build/tmp-<branch>/deploy/images/<machine>/`:
 ### Other kits and images
 
 ```bash
-KAS_MACHINE=stm32mp157c-dk2 KAS_TARGET=core-image-minimal kas-container build meta-stm32mp1-st/kas/stm32mp135f-dk.yml
-kas-container shell meta-stm32mp1-st/kas/stm32mp135f-dk.yml   # a bitbake shell, e.g. for menuconfig
+KAS_MACHINE=stm32mp157f-dk2 KAS_TARGET=core-image-minimal kas-container build meta-stm32mp1-bsp/kas/stm32mp135f-dk.yml
+kas-container shell meta-stm32mp1-bsp/kas/stm32mp135f-dk.yml   # a bitbake shell, e.g. for menuconfig
 ```
 
 ### Branches
@@ -171,7 +171,7 @@ repos:
     path: meta-stm32mp1
 ```
 
-1. Build with `kas-container build meta-stm32mp1-st/kas/stm32mp135f-dk.yml:meta-stm32mp1-st/kas/local.yml`. A
+1. Build with `kas-container build meta-stm32mp1-bsp/kas/stm32mp135f-dk.yml:meta-stm32mp1-bsp/kas/local.yml`. A
    repository without a `url` gets no git operations from kas, so your branches and commits in `meta-stm32mp1/`
    stay as they are.
 2. Edit, commit and build in that checkout as often as you need.
@@ -185,7 +185,7 @@ Delete `build/` for a clean build.
 1. Add [meta-stm32mp1] and this layer to `bblayers.conf`, together with [meta-stm32mp1]'s dependencies:
 
    ```bash
-   bitbake-layers add-layer meta-arm/meta-arm-toolchain meta-arm/meta-arm meta-stm32mp1 meta-stm32mp1-st
+   bitbake-layers add-layer meta-arm/meta-arm-toolchain meta-arm/meta-arm meta-stm32mp1 meta-stm32mp1-bsp
    ```
 
 2. Set the machine in `local.conf` and build:
@@ -204,16 +204,15 @@ Delete `build/` for a clean build.
 4. Set the kit's boot switches to SD card (the STM32MP135F-DK's are described in its user manual, UM2993), insert
    the card and power the kit. The console is on the ST-Link USB port at 115200 baud (`/dev/ttyACM0` on Linux).
 
-Every kit builds an SD card image (`stm32mp1-sdcard.wks.in`). On the ED1 and EV1,
-`WKS_FILE = "stm32mp1-emmc.wks.in"` builds an eMMC image instead; [meta-stm32mp1]'s
+Every kit builds an SD card image (`stm32mp1-sdcard.wks.in`). On the EV1, `WKS_FILE = "stm32mp1-emmc.wks.in"`
+builds an eMMC image instead; [meta-stm32mp1]'s
 [image layout documentation](https://github.com/arifbalik/meta-stm32mp1/blob/blacksail/docs/image-layouts.md)
 explains how to install it.
 
-Every kit except the ED1 can also be written from a PC over USB with `dfu-util`, without a card reader.
-[meta-stm32mp1]'s
+Every kit can also be written from a PC over USB with `dfu-util`, without a card reader. [meta-stm32mp1]'s
 [programming documentation](https://github.com/arifbalik/meta-stm32mp1/blob/blacksail/docs/programming.md) has the
-steps. The ED1 has no USB OTG connector. The EV1 has one on its motherboard. The EV1's eMMC, Quad-SPI NOR and
-NAND are written the same way, see [docs/stm32mp157c-ev1.md](docs/stm32mp157c-ev1.md).
+steps. The EV1 has its USB OTG connector on its motherboard. Its eMMC, Quad-SPI NOR and NAND are written the same
+way, see [docs/stm32mp157f-ev1.md](docs/stm32mp157f-ev1.md).
 
 ## STM32MP135F-DK
 
@@ -230,36 +229,40 @@ OP-TEE, U-Boot and Linux build this layer's `stm32mp135f-dk-plus.dts`, which inc
 The details, including how to set up Wi-Fi and the camera on the board, are in
 [docs/stm32mp135f-dk.md](docs/stm32mp135f-dk.md).
 
-## STM32MP15 kits: the `-scmi` device trees
+## STM32MP157F kits
 
-On the STM32MP15, the `-scmi` device trees make OP-TEE the SCMI server for clocks and resets. U-Boot's documentation
-recommends them when OP-TEE is in the boot chain. With the plain trees, U-Boot would also keep its
-environment in the `fip` partition instead of `u-boot-env`. TF-A has no `-scmi` trees, so BL2 builds the plain
-one.
+On the STM32MP15, the `-scmi` device trees make OP-TEE the SCMI server for clocks, resets and regulators. U-Boot's
+documentation recommends them when OP-TEE is in the boot chain. Linux's and U-Boot's tree for the STM32MP157F-DK2
+is such a tree.
 
-Both names are defaults in `conf/machine/include/stm32mp1-st-kit.inc` (`STM32MP_DT ?= "${MACHINE}-scmi"`,
-`STM32MP_TFA_DT ?= "${MACHINE}"`), so the MP15 machine files set neither.
+TF-A has a tree for each F kit. OP-TEE has none, so it builds the `-scmi` tree of the STM32MP157C kit on the same
+board (`STM32MP_OPTEE_DT` in the machine files). Upstream U-Boot and Linux have no STM32MP157F-EV1 tree. This
+layer's `stm32mp157f-ev1.dts` is upstream's `stm32mp157c-ev1-scmi.dts` with the F board's name and the interface to
+OP-TEE's watchdog. U-Boot gets a `-u-boot.dtsi` for each F kit that includes the C kit's. The DK2's also lists the
+C board's compatible, because U-Boot's board code frees I2C1 for the touchscreen only on a board it knows as a DK2.
 
-The DK1, DK2 and EV1 also get `recipes-kernel/linux/files/stm32mp157-kits.cfg`, with what `multi_v7_defconfig`
-lacks for them: the Realtek Ethernet PHY driver and the EV1's camera sensor (OV5640). The DK1 and DK2 have an
-RTL8211F PHY and the EV1 an RTL8211EG, and the generic PHY driver leaves their RGMII delays as strapped. The other
-chips that their upstream device trees describe (audio codec, HDMI bridge, panels, touchscreen, Wi-Fi, USB hub,
-GPU) have drivers there already.
+Both kits get `recipes-kernel/linux/files/stm32mp157-kits.cfg`, with what `multi_v7_defconfig` lacks for them: the
+Realtek Ethernet PHY driver (an RTL8211F on the DK2, an RTL8211EG on the EV1, whose RGMII delays the generic PHY
+driver leaves as strapped), the EV1's camera sensor (OV5640), and the driver for OP-TEE's watchdog, which TF-A
+starts on both. The other chips that their device trees describe (audio codec, HDMI bridge, panels, touchscreen,
+Wi-Fi, USB hub, GPU) have drivers there already.
 
-## Kits not included
+## Adding a board
 
-The STM32MP157F-DK2, STM32MP157F-ED1 and STM32MP157F-EV1: TF-A has their device trees, OP-TEE does not, and Linux
-has none for the ED1 and EV1. The DK2 could be supported with per-stage device tree names.
+This layer takes STM32MP1 boards from any vendor.
 
-## Adding an ST kit
-
-1. Add `conf/machine/<upstream device tree name>.conf`.
-2. In it, `require conf/machine/include/stm32mp13.inc` or `stm32mp15.inc`, then
-   `conf/machine/include/stm32mp1-st-kit.inc`.
-3. The kit include builds TF-A from the upstream tree named after the machine, and the other stages from its
-   `-scmi` tree. A kit with a tree of its own sets `STM32MP_DT` before the `require`, as `stm32mp135f-dk.conf` does.
-4. If the kit boots from more than microSD, set `STM32MP_BOOT_DEVICES` before the `require`.
-5. Add the kit's chips in a kernel fragment, and any device tree changes as for the STM32MP135F-DK.
+1. Add `conf/machine/<machine>.conf`, named after the board's upstream device tree if it has one.
+2. In it, `require conf/machine/include/stm32mp13.inc` or `stm32mp15.inc`. ST's kits then require
+   `conf/machine/include/stm32mp1-st-kit.inc`, with their boot devices and image type. Another vendor's board sets
+   those in its machine file, or in an include of its own when it has several boards.
+3. `STM32MP_DT` names the device tree that every stage builds. A stage whose tree differs gets its own variable
+   (`STM32MP_TFA_DT`, `STM32MP_OPTEE_DT`, `STM32MP_UBOOT_DT`, `STM32MP_LINUX_DT`). Set them before the `require`.
+   [meta-stm32mp1]'s
+   [board porting documentation](https://github.com/arifbalik/meta-stm32mp1/blob/blacksail/docs/board-porting.md)
+   explains them.
+4. If the board boots from more than microSD, set `STM32MP_BOOT_DEVICES` before the `require`.
+5. Add the board's chips in a kernel fragment, any device tree of its own as for the STM32MP135F-DK, and a page in
+   `docs/`.
 
 ## Dependencies
 
@@ -285,7 +288,7 @@ meta-python and meta-networking for the reference image's packages.
 ## Contributing
 
 Send patches against `blacksail` to the maintainer with `git send-email`, subject prefix
-`[meta-stm32mp1-st][PATCH]`. [CONTRIBUTING.md](CONTRIBUTING.md) has the details.
+`[meta-stm32mp1-bsp][PATCH]`. [CONTRIBUTING.md](CONTRIBUTING.md) has the details.
 
 ## Security
 

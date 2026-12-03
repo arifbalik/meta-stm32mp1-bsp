@@ -70,7 +70,7 @@ straight from the PC. That needs a TFTP and an NFS server and is not set up here
 1. Build the package and the feed index:
 
    ```bash
-   kas-container shell meta-stm32mp1-st/kas/stm32mp135f-dk.yml -c 'bitbake <recipe> && bitbake package-index'
+   kas-container shell meta-stm32mp1-bsp/kas/stm32mp135f-dk.yml -c 'bitbake <recipe> && bitbake package-index'
    ```
 
 2. Serve the feed from your PC:
@@ -97,7 +97,7 @@ Without a PR server, a rebuilt package keeps its version number: use `opkg insta
 
 ## Developing kernel patches
 
-Run `devtool modify linux-yocto` in `kas-container shell meta-stm32mp1-st/kas/stm32mp135f-dk.yml`, or
+Run `devtool modify linux-yocto` in `kas-container shell meta-stm32mp1-bsp/kas/stm32mp135f-dk.yml`, or
 cross-compile outside Yocto and copy `zImage` and the device tree into the card's `/boot`. Leave the `dev`
 option's `rm_work` out while you use `devtool`.
 

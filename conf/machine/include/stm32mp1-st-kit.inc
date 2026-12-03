@@ -6,8 +6,6 @@ STM32MP_BOOT_DEVICES ?= "SDMMC USB_PROGRAMMER"
 IMAGE_FSTYPES ?= "wic wic.bmap"
 WKS_FILE ?= "stm32mp1-sdcard.wks.in"
 
-# TF-A builds the kit's upstream device tree. The other stages build the MP15 kits' -scmi trees (OP-TEE is the SCMI
-# server for clocks and resets), which TF-A does not have; a kit with a tree of its own sets STM32MP_DT before the
-# require (stm32mp135f-dk.conf)
-STM32MP_DT ?= "${MACHINE}-scmi"
+# TF-A builds the kit's upstream device tree, which it has for every kit here. A kit whose tree another stage lacks
+# sets STM32MP_DT or a stage's own variable before the require (stm32mp135f-dk.conf, stm32mp157f-ev1.conf)
 STM32MP_TFA_DT ?= "${MACHINE}"

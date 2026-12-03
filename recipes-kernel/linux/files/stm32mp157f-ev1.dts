@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR BSD-3-Clause)
+/*
+ * STM32MP157F-EV1, Linux and U-Boot: the evaluation board with the STM32MP157F, which upstream Linux and U-Boot
+ * do not have. The board is the STM32MP157C-EV1's, so this is upstream's SCMI tree for it, with the F board's
+ * name and the watchdog interface of OP-TEE, which owns IWDG1 (as in stm32mp157f-dk2-scmi.dtsi).
+ */
+#include "stm32mp157c-ev1-scmi.dts"
+
+/ {
+	model = "STMicroelectronics STM32MP157F eval daughter on eval mother";
+	compatible = "st,stm32mp157f-ev1", "st,stm32mp157c-ev1-scmi", "st,stm32mp157c-ed1", "st,stm32mp157";
+
+	arm_wdt: watchdog {
+		compatible = "arm,smc-wdt";
+		arm,smc-id = <0xbc000000>;
+		timeout-sec = <32>;
+		status = "okay";
+	};
+};

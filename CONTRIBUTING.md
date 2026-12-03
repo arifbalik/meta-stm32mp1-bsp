@@ -20,7 +20,7 @@ Patches go by email, against the `blacksail` branch, following the Yocto Project
 [patch guidelines](https://docs.yoctoproject.org/contributor-guide/submit-changes.html):
 
 ```bash
-git send-email --to="arifbalik <arifbalik@outlook.com>" --subject-prefix="meta-stm32mp1-st][PATCH" -1
+git send-email --to="arifbalik <arifbalik@outlook.com>" --subject-prefix="meta-stm32mp1-bsp][PATCH" -1
 ```
 
 Build on `blacksail`. `master` follows the upstream master branches for development and can stop parsing when
@@ -35,7 +35,7 @@ tested on hardware, say on which board and with which configuration.
 
 ## Before you send
 
-- Build the reference image: `kas-container build meta-stm32mp1-st/kas/stm32mp135f-dk.yml`.
+- Build the reference image: `kas-container build meta-stm32mp1-bsp/kas/stm32mp135f-dk.yml`.
 - Run `yocto-check-layer` on this layer. It skips layers that are already in the build, so run it from a plain
   `oe-init-build-env` directory with meta-stm32mp1, meta-arm and meta-arm-toolchain given as `--dependency`.
 - Update the documentation that describes what you changed.

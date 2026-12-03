@@ -1,0 +1,3 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR BSD-3-Clause
+/* U-Boot's additions for stm32mp157f-ev1.dts: those of the STM32MP157C-EV1's SCMI tree, the same board */
+#include "stm32mp157c-ev1-scmi-u-boot.dtsi"

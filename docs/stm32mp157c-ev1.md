@@ -13,7 +13,7 @@ how each one is built and written.
 | NAND | A UBI image, see [NAND](#nand) | USB with `flashlayout-raw_nand.tsv` |
 
 Writing over USB needs only `dfu-util` on the PC. [meta-stm32mp1]'s
-[programming documentation](https://github.com/arifbalik/meta-stm32mp1/blob/master/docs/programming.md) has the
+[programming documentation](https://github.com/arifbalik/meta-stm32mp1/blob/blacksail/docs/programming.md) has the
 steps and the layout format. The build deploys the four layouts in
 `deploy/images/stm32mp157c-ev1/trusted-firmware-a/`.
 
@@ -48,17 +48,17 @@ IMAGE_FSTYPES:append = " ubi"
 UBOOT_EXTLINUX_ROOT = "ubi.mtd=UBI root=ubi0:boot rootfstype=ubifs"
 ```
 
-The machine file has the geometry of the board's NAND (Micron MT29F8G16ABACA, 4 KiB pages, 256 KiB blocks) in
-`MKUBIFS_ARGS` and `UBINIZE_ARGS`. The `UBOOT_EXTLINUX_ROOT` line is for NAND only, so build the SD card and
-eMMC images without it.
+The machine file has the geometry of the board's NAND (Micron MT29F8G08ABACAH4, 8-bit bus, 4 KiB pages,
+256 KiB blocks) in `MKUBIFS_ARGS` and `UBINIZE_ARGS`. The `UBOOT_EXTLINUX_ROOT` line is for NAND only, so build
+the SD card and eMMC images without it.
 
-Two things are known to be open:
+U-Boot keeps its environment in two UBI volumes that the image does not have. U-Boot starts with its built-in
+environment, and `saveenv` fails.
 
-- U-Boot keeps its environment in two UBI volumes that the image does not have. U-Boot starts with its built-in
-  environment, and `saveenv` fails.
-- The ECC may not match between the boot stages. The boot ROM and TF-A choose the NAND's ECC from the chip's ONFI
-  parameters or from OTP. U-Boot and Linux use BCH8, unless their device tree sets `nand-ecc-strength`. If the
-  chip asks for less than 8 bits, BL2 cannot read what U-Boot wrote. Check this on the first board with U-Boot's
-  `nand info` and TF-A's log.
+The ECC must be the same in every boot stage. By default the boot ROM reads the NAND's page size, block size, bus
+width and ECC strength from the chip's ONFI parameter table. If the NAND parameters bit is set in OTP, it reads
+them from OTP instead. TF-A reads them the same way. U-Boot and Linux use BCH8, unless their device tree sets
+`nand-ecc-strength`, so the device trees must give the later stages the ECC the boot ROM uses. The board's
+MT29F8G08ABACAH4 asks for 8-bit ECC, which matches BCH8.
 
 [meta-stm32mp1]: https://github.com/arifbalik/meta-stm32mp1

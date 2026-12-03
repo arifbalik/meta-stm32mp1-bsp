@@ -52,14 +52,14 @@ The device trees each stage builds:
 
 Every kit builds an SD card image (`stm32mp1-sdcard.wks.in`). On the ED1 and EV1,
 `WKS_FILE = "stm32mp1-emmc.wks.in"` builds an eMMC image instead; [meta-stm32mp1]'s
-[image layout documentation](https://github.com/arifbalik/meta-stm32mp1/blob/master/docs/image-layouts.md)
+[image layout documentation](https://github.com/arifbalik/meta-stm32mp1/blob/blacksail/docs/image-layouts.md)
 explains how to install it.
 
 Every kit except the ED1 can also be written from a PC over USB with `dfu-util`, without a card reader.
 [meta-stm32mp1]'s
-[programming documentation](https://github.com/arifbalik/meta-stm32mp1/blob/master/docs/programming.md) has the
-steps. The ED1's device tree does not enable the USB OTG port. The EV1's eMMC, Quad-SPI NOR and NAND are written
-the same way, see [docs/stm32mp157c-ev1.md](docs/stm32mp157c-ev1.md).
+[programming documentation](https://github.com/arifbalik/meta-stm32mp1/blob/blacksail/docs/programming.md) has the
+steps. The ED1 has no USB OTG connector. The EV1 has one on its motherboard. The EV1's eMMC, Quad-SPI NOR and
+NAND are written the same way, see [docs/stm32mp157c-ev1.md](docs/stm32mp157c-ev1.md).
 
 ## STM32MP135F-DK
 
@@ -78,8 +78,8 @@ The details, including how to set up Wi-Fi and the camera on the board, are in
 
 ## STM32MP15 kits: the `-scmi` device trees
 
-On the STM32MP15, the `-scmi` device trees make OP-TEE the SCMI server for clocks and resets. OP-TEE, U-Boot and
-Linux recommend them when OP-TEE is in the boot chain. With the plain trees, U-Boot would also keep its
+On the STM32MP15, the `-scmi` device trees make OP-TEE the SCMI server for clocks and resets. U-Boot's documentation
+recommends them when OP-TEE is in the boot chain. With the plain trees, U-Boot would also keep its
 environment in the `fip` partition instead of `u-boot-env`. TF-A has no `-scmi` trees, so BL2 builds the plain
 one.
 
@@ -87,9 +87,10 @@ Both names are defaults in `conf/machine/include/stm32mp1-st-kit.inc` (`STM32MP_
 `STM32MP_TFA_DT ?= "${MACHINE}"`), so the MP15 machine files set neither.
 
 The DK1, DK2 and EV1 also get `recipes-kernel/linux/files/stm32mp157-kits.cfg`, with what `multi_v7_defconfig`
-lacks for them: the Ethernet PHY driver (Realtek RTL8211F; the generic driver leaves its RGMII delays as strapped)
-and the EV1's camera sensor (OV5640). Their other chips (audio codec, HDMI bridge, panels, touchscreen, Wi-Fi,
-USB hub, GPU) have drivers there already.
+lacks for them: the Realtek Ethernet PHY driver and the EV1's camera sensor (OV5640). The DK1 and DK2 have an
+RTL8211F PHY and the EV1 an RTL8211EG, and the generic PHY driver leaves their RGMII delays as strapped. The other
+chips that their upstream device trees describe (audio codec, HDMI bridge, panels, touchscreen, Wi-Fi, USB hub,
+GPU) have drivers there already.
 
 ## Kits not included
 
@@ -108,15 +109,17 @@ has none for the ED1 and EV1. The DK2 could be supported with per-stage device t
 
 ## Dependencies
 
-| Layer | URI | Branches |
-|---|---|---|
-| meta-stm32mp1 | https://github.com/arifbalik/meta-stm32mp1 | master, blacksail |
-| bitbake | https://git.openembedded.org/bitbake | master |
-| openembedded-core (`meta`) | https://git.openembedded.org/openembedded-core | master, blacksail |
-| meta-arm (`meta-arm`, `meta-arm-toolchain`) | https://git.yoctoproject.org/meta-arm | master, blacksail |
+| Layer | URI | Branch for blacksail | Branch for master |
+|---|---|---|---|
+| meta-stm32mp1 | https://github.com/arifbalik/meta-stm32mp1 | blacksail | master |
+| bitbake | https://git.openembedded.org/bitbake | 2.20 | master |
+| openembedded-core (`meta`) | https://git.openembedded.org/openembedded-core | blacksail | master |
+| meta-arm (`meta-arm`, `meta-arm-toolchain`) | https://git.yoctoproject.org/meta-arm | blacksail | master |
 
-This layer's priority (7) is above [meta-stm32mp1]'s (6), so a kit's kernel and U-Boot fragments apply after the
-SoC's.
+Build on `blacksail`. `master` follows the upstream master branches for development and can stop parsing when
+upstream changes, until this layer catches up.
+
+This layer's priority (7) is above [meta-stm32mp1]'s (6), so a kit's kernel fragments apply after the SoC's.
 
 Optional: the camera's `media-ctl` tool comes from meta-oe's `v4l-utils`.
 
@@ -126,10 +129,10 @@ Optional: the camera's `media-ctl` tool comes from meta-oe's `v4l-utils`.
 
 ## Contributing
 
-Send patches against `master` to the maintainer with `git send-email`, subject prefix
+Send patches against `blacksail` to the maintainer with `git send-email`, subject prefix
 `[meta-stm32mp1-st][PATCH]`. Follow the Yocto Project's
 [patch guidelines](https://docs.yoctoproject.org/contributor-guide/submit-changes.html), and run
-`yocto-check-layer` before sending (it passes for this layer).
+`yocto-check-layer` before sending.
 
 ## Security
 
@@ -140,6 +143,6 @@ before you have an answer.
 ## License
 
 MIT, see [COPYING.MIT](COPYING.MIT). The device trees carry the licenses of the upstream files they include:
-GPL-2.0-or-later OR BSD-3-Clause (OP-TEE, U-Boot additions) and GPL-2.0-only OR BSD-3-Clause (Linux).
+GPL-2.0-or-later OR BSD-3-Clause.
 
 [meta-stm32mp1]: https://github.com/arifbalik/meta-stm32mp1

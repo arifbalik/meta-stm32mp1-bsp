@@ -33,8 +33,9 @@ upstream is in three files:
 - The MCO1 pin (PD7) for the camera bridge.
 - OP-TEE's watchdog (`arm,smc-wdt`), which Linux 6.18's tree lacks.
 
-These additions are what upstream's tree lacks compared with ST's v6.18-stm32mp tree. They are written in
-upstream style, so they are candidates for upstream's `stm32mp135f-dk.dts`.
+Most of these additions come from ST's v6.18-stm32mp tree. The Wi-Fi nvram name, the MCO1 pin and turning
+`gpio-keys` off are this layer's own. They are written in upstream style, so they are candidates for upstream's
+`stm32mp135f-dk.dts`.
 
 U-Boot builds the same tree. Its `.dtsi` adds upstream's U-Boot additions for the kit and keeps the user buttons.
 
@@ -69,23 +70,25 @@ echo 1 > /sys/devices/system/cpu/cpufreq/boost                  # allow 1 GHz un
 ## U-Boot
 
 U-Boot has Ethernet on both ports. The MAC driver comes from [meta-stm32mp1]'s `stm32mp13.cfg`, and the PHYs
-(LAN8742A) run on the generic PHY driver. `dhcp`, `ping`, `tftpboot` and `pxe` are in `stm32mp13_defconfig`.
+(LAN8742A) run on the generic PHY driver. `stm32mp13_defconfig` sets `CONFIG_DISTRO_DEFAULTS`, which brings `dhcp`,
+`ping`, `tftpboot` and `pxe`.
 
 ## Kernel
 
-The kernel gets `recipes-kernel/linux/files/stm32mp135f-dk.cfg` on top of [meta-stm32mp1]'s `stm32mp1.cfg`. The
-fragment adds four things:
+The kernel gets `recipes-kernel/linux/files/stm32mp135f-dk.cfg` on top of [meta-stm32mp1]'s `stm32mp1.cfg` and
+`stm32mp13.cfg`. The fragment adds four things:
 
 - The I/O expander, built in. It holds the Ethernet PHY resets, so Ethernet comes up early.
 - The touchscreen driver (Goodix GT911), built in.
 - The drivers for the camera's sensor (GC2145) and CSI-2 bridge (MIPID02), as modules.
 - The driver for OP-TEE's watchdog (`CONFIG_ARM_SMC_WATCHDOG`).
 
-The first three are missing from `multi_v7_defconfig`.
+`multi_v7_defconfig` has the I/O expander driver as a module and lacks the other three.
 
-The watchdog driver is needed because the kit's device tree enables `arm_wdt` and U-Boot starts it. Without the
-driver, OP-TEE panics with `Watchdog` about 30 s into boot. Linux 6.18's tree lacks the node, so this layer's tree
-declares it.
+The watchdog driver is needed because TF-A's BL2 starts IWDG1, which TF-A's device tree enables, and OP-TEE then
+owns it. U-Boot and Linux only feed it, through OP-TEE's `arm,smc-wdt` interface. The kit's Linux device tree
+enables that interface as `arm_wdt`. Without the driver, OP-TEE panics with `Watchdog` about 30 s into boot.
+Linux 6.18's tree lacks the node, so this layer's tree declares it.
 
 ## Camera
 
@@ -113,8 +116,8 @@ media-ctl -d /dev/media0 -V "'st-mipid02 1-0014':0[fmt:RGB565_1X16/640x480 field
 
 The bridge's output pad follows as `RGB565_2X8_LE`, which is DCMIPP's default, so nothing else needs setting.
 
-`field:none` matters on Linux 6.18. Its bridge driver leaves the field at "any", which does not match the sensor's
-"none", so streaming still fails with `-EPIPE` without it. Linux 7.2 does not need it.
+`field:none` matters on Linux 6.18 and 7.2. Without it, `media-ctl` sends the field as "any" and the bridge driver
+keeps it. That does not match the sensor's "none", so streaming still fails with `-EPIPE`.
 
 ### Show the camera on the display
 
@@ -130,10 +133,10 @@ With weston, at about 27 fps:
 gst-launch-1.0 v4l2src device=/dev/video0 ! video/x-raw,width=640,height=480 ! videoconvert ! waylandsink fullscreen=true
 ```
 
-The caps are needed. Without them, `v4l2src` asks DCMIPP for its largest size (3840x2160), which fails.
+The caps are needed. Without them, `v4l2src` asks DCMIPP for its largest size (4096x2160), which fails.
 
-Without weston, `kmssink` draws on the LTDC directly, also at about 27 fps. It scales the picture to the 480x272
-panel at the camera's aspect ratio. `format=RGB16` is there because DCMIPP gives RGB565 only:
+Without weston, `kmssink` draws on the LTDC directly, also at about 27 fps. `videoconvertscale` scales the picture
+to the 480x272 panel at the camera's aspect ratio. `format=RGB16` is there because the bridge sends RGB565:
 
 ```bash
 gst-launch-1.0 v4l2src device=/dev/video0 ! video/x-raw,format=RGB16,width=640,height=480 ! \
@@ -142,8 +145,8 @@ gst-launch-1.0 v4l2src device=/dev/video0 ! video/x-raw,format=RGB16,width=640,h
 
 ## Wi-Fi and Bluetooth
 
-The kit has a Murata 1DX module (Broadcom BCM43430). The machine installs its firmware,
-`linux-firmware-bcm43430`.
+The kit has a Murata 1DX module, built on the Cypress CYW4343W, which `brcmfmac` knows as the 43430. The machine
+installs its firmware, `linux-firmware-bcm43430`.
 
 The Linux device tree sets `brcm,board-type = "MUR1DX"` on the Wi-Fi node. `brcmfmac` then loads linux-firmware's
 Murata 1DX nvram (`brcm/brcmfmac43430-sdio.MUR1DX.txt`) instead of asking for one named after the board.
@@ -156,7 +159,8 @@ The module's firmware (7.45.98) fails the WPA2 handshake that wpa_supplicant 2.1
 then reconnects every 10 to 40 s.
 
 The machine therefore sets `brcmfmac feature_disable=0x82000`, which turns off the 4-way handshake (FWSUP) and
-SAE offload. The option ends up in `/usr/lib/modprobe.d/brcmfmac.conf`, through `KERNEL_MODULE_PROBECONF`.
+SAE offload. The option ends up in `/etc/modprobe.d/brcmfmac.conf`, through `KERNEL_MODULE_PROBECONF`. With
+systemd, the file is in `/usr/lib/modprobe.d/` instead.
 
 ## Networking with sysvinit
 
@@ -193,7 +197,7 @@ the kit's user manual (UM2993). The console is on the ST-Link USB port at 115200
 
 The card can also be written from a PC without a card reader. Set the boot switches to USB, connect the PC to
 the USB-C port and follow [meta-stm32mp1]'s
-[programming documentation](https://github.com/arifbalik/meta-stm32mp1/blob/master/docs/programming.md) with
+[programming documentation](https://github.com/arifbalik/meta-stm32mp1/blob/blacksail/docs/programming.md) with
 `flashlayout-sdmmc.tsv`.
 
 [meta-stm32mp1]: https://github.com/arifbalik/meta-stm32mp1

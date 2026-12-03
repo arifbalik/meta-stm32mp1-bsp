@@ -82,7 +82,7 @@ local_conf_header:
   console: |
     UBOOT_EXTLINUX_CONSOLE = "console=ttySTM0,115200 console=tty0"
   ftpm: |
-    MACHINE_FEATURES:append = " optee-ftpm"
+    MACHINE_FEATURES:append:stm32mp13 = " optee-ftpm"
     COMPATIBLE_MACHINE:pn-optee-ftpm = "stm32mp1"
     IMAGE_INSTALL:append = " optee-client optee-os-ta"
   trustedkeys: |

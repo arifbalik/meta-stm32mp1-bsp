@@ -82,7 +82,13 @@ keyctl add encrypted evm "new trusted:kmk 32" @u
   machines.
 - `optee-client` in the image: `tee-supplicant` keeps the TPM's state in `/var/lib/tee`.
 
-Linux's driver is in meta-stm32mp1's kernel fragment. On the board:
+Linux's driver is in meta-stm32mp1's kernel fragment.
+
+The firmware TPM is built for the STM32MP13 only. On the STM32MP15, OP-TEE runs paged from the SoC's internal RAM,
+and with the TPM built in it no longer fits: the link stops with "Too few free pages to initialize paging". The
+STM32MP15 kits get the rest of these settings and the trusted keys TA, which fits.
+
+On the board:
 
 ```bash
 ls /dev/tpm0 /dev/tpmrm0

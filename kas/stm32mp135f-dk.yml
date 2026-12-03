@@ -1,0 +1,116 @@
+header:
+  version: 20
+
+distro: nodistro
+machine: stm32mp135f-dk
+target: core-image-full-cmdline
+
+repos:
+  meta-stm32mp1:
+    url: https://github.com/arifbalik/meta-stm32mp1
+    branch: master
+
+  meta-stm32mp1-st:
+
+  bitbake:
+    url: https://git.openembedded.org/bitbake
+    branch: master
+    layers:
+      .: disabled
+
+  openembedded-core:
+    url: https://git.openembedded.org/openembedded-core
+    branch: master
+    layers:
+      meta:
+
+  meta-arm:
+    url: https://git.yoctoproject.org/meta-arm
+    branch: master
+    layers:
+      meta-arm:
+      meta-arm-toolchain:
+
+  meta-openembedded:
+    url: https://git.openembedded.org/meta-openembedded
+    branch: master
+    layers:
+      meta-oe:
+      meta-python:
+      meta-networking:
+
+local_conf_header:
+  tmpdir: |
+    TMPDIR = "${TOPDIR}/tmp-master"
+  init: |
+    INIT_MANAGER = "sysvinit"
+    INIT_MANAGER:init-systemd = "systemd"
+  options: |
+    DISTROOVERRIDES:append = ":dev"
+  dev: |
+    OE_FRAGMENTS:append:dev = " core/yocto/root-login-with-empty-password"
+    EXTRA_IMAGE_FEATURES:append:dev = " tools-debug"
+    INHERIT:append:dev = " rm_work"
+    IMAGE_INSTALL:append:dev = " i2c-tools evtest libgpiod-tools memtester tcpdump keyutils cryptsetup"
+  cve: |
+    OE_FRAGMENTS:append:cve = " core/yocto/sbom-cve-check"
+  spdx: |
+    SPDX_INCLUDE_COMPILED_SOURCES:spdx = "1"
+    KERNEL_EXTRA_FEATURES:append:spdx = " features/debug/debug-kernel.scc"
+    SPDX_INCLUDE_VEX:spdx = "all"
+    SPDX_INCLUDE_BUILD_VARIABLES:spdx = "1"
+    SPDX_INCLUDE_KERNEL_CONFIG:spdx = "1"
+    SPDX_INCLUDE_PACKAGECONFIG:spdx = "1"
+    SPDX_INCLUDE_BITBAKE_PARENT_BUILD:spdx = "1"
+    SPDX_INCLUDE_TIMESTAMPS:spdx = "1"
+    SPDX_PRETTY:spdx = "1"
+  image: |
+    DISTRO_FEATURES:remove = "nfs 3g nfc"
+    CORE_IMAGE_EXTRA_INSTALL:append = " packagegroup-base-extended"
+    IMAGE_INSTALL:append = " e2fsprogs-resize2fs"
+  network: |
+    KERNEL_FEATURES:append = " features/netfilter/netfilter.scc features/nf_tables/nf_tables.scc"
+    IMAGE_INSTALL:append = " nftables chrony chronyc"
+    KERNEL_MODULE_AUTOLOAD:append = " g_ether"
+  watchdog: |
+    IMAGE_INSTALL:append = " watchdog"
+    IMAGE_INSTALL:remove:init-systemd = "watchdog"
+    WATCHDOG_TIMEOUT = "32"
+    WATCHDOG_RUNTIME_SEC:init-systemd = "32"
+  ubootenv: |
+    IMAGE_INSTALL:append = " libubootenv-bin u-boot-env"
+  console: |
+    UBOOT_EXTLINUX_CONSOLE = "console=ttySTM0,115200 console=tty0"
+  ftpm: |
+    MACHINE_FEATURES:append = " optee-ftpm"
+    COMPATIBLE_MACHINE:pn-optee-ftpm = "stm32mp1"
+    IMAGE_INSTALL:append = " optee-client optee-os-ta"
+  trustedkeys: |
+    CFG_IN_TREE_EARLY_TAS:append:pn-optee-os = " trusted_keys/f04a0fe7-1f5d-4b9b-abf7-619b85b4ce8c"
+    KERNEL_MODULE_PROBECONF += "trusted"
+    module_conf_trusted = "options trusted source=tee"
+    KERNEL_MODULE_AUTOLOAD:append = " encrypted-keys"
+  trusted-boot: |
+    STM32MP_TRUSTED_BOARD_BOOT:trusted-boot = "1"
+  fip-encrypt: |
+    FIP_ENC_KEY ?= "0000000000000000000000000000000000000000000000000000000000000000"
+    FIP_ENC_NONCE ?= "1234567890abcdef12345678"
+    STM32MP_TRUSTED_BOARD_BOOT:fip-encrypt = "1"
+    EXTRA_OEMAKE:append:pn-trusted-firmware-a:stm32mp13:fip-encrypt = " DECRYPTION_SUPPORT=aes_gcm ENCRYPT_BL32=1 ENC_KEY=${FIP_ENC_KEY} ENC_NONCE=${FIP_ENC_NONCE}"
+  optee-hardened: |
+    OPTEE_HARDENED = " CFG_STM32_BSEC_WRITE=n CFG_TEE_CORE_DEBUG=n CFG_ENABLE_EMBEDDED_TESTS=n"
+    EXTRA_OEMAKE:append:pn-optee-os:optee-hardened = "${OPTEE_HARDENED}"
+    EXTRA_OEMAKE:append:pn-optee-os-tadevkit:optee-hardened = "${OPTEE_HARDENED}"
+  rpmb: |
+    RPMB_DEV_ID ?= "1"
+    OPTEE_RPMB = " CFG_RPMB_FS=y CFG_RPMB_FS_DEV_ID=${RPMB_DEV_ID}"
+    EXTRA_OEMAKE:append:pn-optee-os:rpmb = "${OPTEE_RPMB}"
+    EXTRA_OEMAKE:append:pn-optee-os-tadevkit:rpmb = "${OPTEE_RPMB}"
+    EXTRA_OECMAKE:append:pn-optee-client:rpmb = " -DRPMB_EMU=OFF"
+  uart-programmer: |
+    STM32MP_BOOT_DEVICES:append:uart-programmer = " UART_PROGRAMMER"
+  gpu: |
+    PACKAGECONFIG:append:pn-mesa:gpu = " etnaviv"
+  camera: |
+    PACKAGECONFIG:append:pn-gstreamer1.0-plugins-bad = " kms"
+    IMAGE_INSTALL:append = " gstreamer1.0-plugins-good-video4linux2 gstreamer1.0-plugins-base-videoconvertscale gstreamer1.0-plugins-bad-waylandsink gstreamer1.0-plugins-bad-kms v4l-utils media-ctl"

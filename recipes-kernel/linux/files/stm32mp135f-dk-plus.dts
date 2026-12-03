@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: (GPL-2.0-only OR BSD-3-Clause)
+// SPDX-License-Identifier: (GPL-2.0-or-later OR BSD-3-Clause)
 /*
  * STM32MP135F-DK, Linux and U-Boot: upstream's kit plus what it lacks against ST's v6.18-stm32mp tree (the second
  * Ethernet port, the CPU thermal sensor and frequency scaling, the PWM-dimmed backlight, the camera clock pin), and

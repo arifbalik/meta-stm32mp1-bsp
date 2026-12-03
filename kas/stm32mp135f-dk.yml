@@ -11,7 +11,7 @@ repos:
     branch: blacksail
     commit: 0c369b161e6cd795addaf5736349b593610887e3
 
-  meta-stm32mp1-st:
+  meta-stm32mp1-bsp:
 
   bitbake:
     url: https://git.openembedded.org/bitbake

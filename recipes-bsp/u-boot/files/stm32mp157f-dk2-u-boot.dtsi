@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR BSD-3-Clause
+/*
+ * U-Boot's additions for upstream's stm32mp157f-dk2.dts, which U-Boot has no -u-boot.dtsi for: those of the
+ * STM32MP157C-DK2's SCMI tree, the same board. U-Boot's board code runs its DK2 setup (the reset lines that free
+ * I2C1 for the touchscreen) only for the C board's compatible, so U-Boot's own tree lists it after the F board's.
+ */
+#include "stm32mp157c-dk2-scmi-u-boot.dtsi"
+
+/ {
+	compatible = "st,stm32mp157f-dk2", "st,stm32mp157c-dk2", "st,stm32mp157";
+};

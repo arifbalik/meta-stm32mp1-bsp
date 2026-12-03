@@ -1,7 +1,12 @@
-# STM32MP157C-EV1
+# STM32MP157F-EV1
 
 The evaluation board boots from four devices: microSD, eMMC, Quad-SPI NOR and parallel NAND. This page describes
 how each one is built and written.
+
+Upstream U-Boot and Linux have no tree for this board. Both build this layer's `stm32mp157f-ev1.dts`, which is
+upstream's `stm32mp157c-ev1-scmi.dts` for the STM32MP157C-EV1, the same board with the C part, plus the F
+board's name and the interface to OP-TEE's watchdog. OP-TEE builds `stm32mp157c-ev1-scmi.dts`, and TF-A builds
+its own `stm32mp157f-ev1.dts`.
 
 ## Boot devices
 
@@ -15,12 +20,13 @@ how each one is built and written.
 Writing over USB needs only `dfu-util` on the PC. [meta-stm32mp1]'s
 [programming documentation](https://github.com/arifbalik/meta-stm32mp1/blob/blacksail/docs/programming.md) has the
 steps and the layout format. The build deploys the four layouts in
-`deploy/images/stm32mp157c-ev1/trusted-firmware-a/`.
+`deploy/images/stm32mp157f-ev1/trusted-firmware-a/`.
 
 ## The flash partitions
 
-U-Boot's `stm32mp157c-ev1-scmi` device tree has room for two FIPs and their update metadata in each flash. The
-two flash layouts in `recipes-bsp/trusted-firmware-a/files/stm32mp157c-ev1/` follow its partitions. They write
+U-Boot's additions for the STM32MP157C-EV1's `-scmi` tree, which this layer's `stm32mp157f-ev1-u-boot.dtsi`
+includes, have room for two FIPs and their update metadata in each flash. The two flash layouts in
+`recipes-bsp/trusted-firmware-a/files/stm32mp157f-ev1/` follow these partitions. They write
 BL2 twice and the first FIP, and they erase the metadata and the other FIP partitions.
 
 | | NOR | NAND |

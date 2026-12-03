@@ -1,0 +1,46 @@
+# yocto-check-layer, and the boot chain (TF-A with OP-TEE and U-Boot in its FIP) for each kit, with the kas file
+# of this branch. Images are not built here: without shared state they take longer than a runner allows.
+name: CI
+
+on:
+  push:
+    branches: [blacksail, master]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  KAS_WORK_DIR: ${{ github.workspace }}
+  KAS_FILE: meta-stm32mp1-bsp/kas/stm32mp135f-dk.yml
+
+jobs:
+  check-layer:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: meta-stm32mp1-bsp
+      - run: pip install kas
+      - name: yocto-check-layer
+        run: |
+          kas-container shell "$KAS_FILE" -c '
+            . /work/openembedded-core/oe-init-build-env /work/check-layer > /dev/null &&
+            yocto-check-layer --no-auto-dependency \
+              --machines stm32mp135f-dk stm32mp157f-dk2 stm32mp157f-ev1 \
+              --dependency /work/meta-arm/meta-arm-toolchain /work/meta-arm/meta-arm /work/meta-stm32mp1 \
+              -- /work/meta-stm32mp1-bsp'
+
+  boot-chain:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [stm32mp135f-dk, stm32mp157f-dk2, stm32mp157f-ev1]
+    steps:
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - uses: actions/checkout@v4
+        with:
+          path: meta-stm32mp1-bsp
+      - run: pip install kas
+      - name: Build TF-A, OP-TEE and U-Boot
+        run: KAS_MACHINE=${{ matrix.machine }} kas-container build --target trusted-firmware-a "$KAS_FILE"

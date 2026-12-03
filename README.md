@@ -3,8 +3,6 @@
 [![CI](https://github.com/arifbalik/meta-stm32mp1-bsp/actions/workflows/ci.yml/badge.svg?branch=blacksail)](https://github.com/arifbalik/meta-stm32mp1-bsp/actions/workflows/ci.yml)
 [![Unpatched CVEs in the reference image](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Farifbalik%2Fmeta-stm32mp1-bsp%2Fbadges%2Fcve.json)](https://github.com/arifbalik/meta-stm32mp1-bsp/actions/workflows/ci.yml)
 [![Yocto Project 6.1 blacksail](https://img.shields.io/badge/Yocto_Project-6.1_blacksail-2a7ab0)](https://docs.yoctoproject.org)
-[![Kits: STM32MP135F-DK, STM32MP157F-DK2, STM32MP157F-EV1](https://img.shields.io/badge/kits-135F--DK_%7C_157F--DK2_%7C_157F--EV1-03234b)](#boards)
-[![Built with kas](https://img.shields.io/badge/built_with-kas-6f42c1)](https://kas.readthedocs.io)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue)](COPYING.MIT)
 
 Yocto Project machines for STM32MP1 boards, built from upstream TF-A, OP-TEE, U-Boot and Linux on top of

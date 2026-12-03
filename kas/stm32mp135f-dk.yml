@@ -9,7 +9,7 @@ repos:
   meta-stm32mp1:
     url: https://github.com/arifbalik/meta-stm32mp1
     branch: blacksail
-    commit: 0c369b161e6cd795addaf5736349b593610887e3
+    commit: 5e81f2a1675764280c65cb39e1f4e4fa0c00dc3f
 
   meta-stm32mp1-bsp:
 

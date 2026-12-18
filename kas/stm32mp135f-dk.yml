@@ -9,21 +9,21 @@ repos:
   meta-stm32mp1:
     url: https://github.com/arifbalik/meta-stm32mp1
     branch: blacksail
-    commit: 43a603cd8ceb217db93b431046b28039ba13c595
+    commit: cfc64d6f1fcbf05e800d1157eb85ec54c8071746
 
   meta-stm32mp1-bsp:
 
   bitbake:
     url: https://git.openembedded.org/bitbake
     branch: "2.20"
-    commit: 634f8dede6b9d71b5a6691499fd05a8678b46eae
+    commit: 7f7ae8cd58993a389adbd130b07ea5de8415d2f9
     layers:
       .: disabled
 
   openembedded-core:
     url: https://git.openembedded.org/openembedded-core
     branch: blacksail
-    commit: 5b458838c126051c884c8cb5225c7265d1483ea6
+    commit: 0233fe4d405efeef80f8559bafd0c1f2a3b77010
     layers:
       meta:
 
@@ -38,7 +38,7 @@ repos:
   meta-openembedded:
     url: https://git.openembedded.org/meta-openembedded
     branch: blacksail
-    commit: a0413b03fe80a66a454e5364768d36cd1fdbeb7e
+    commit: ead6eacf6420ac9ba8695776dcd5208721ea6a88
     layers:
       meta-oe:
       meta-python:

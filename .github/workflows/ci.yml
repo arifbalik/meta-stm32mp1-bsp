@@ -8,10 +8,13 @@
 name: CI
 
 # master runs only on demand (gh workflow run CI --ref master): it follows the upstream master branches, which do
-# not always parse together
+# not always parse together. Every Monday the CVE check runs again on blacksail alone: the CVE data changes without
+# a push.
 on:
   push:
     branches: [blacksail]
+  schedule:
+    - cron: '0 3 * * 1'
   workflow_dispatch:
 
 env:
@@ -20,6 +23,7 @@ env:
 
 jobs:
   check-layer:
+    if: github.event_name != 'schedule'
     runs-on: [self-hosted, stm32mp1-ci]
     steps:
       - uses: actions/checkout@v4
@@ -38,6 +42,7 @@ jobs:
         run: rm -rf check-layer
 
   boot-chain:
+    if: github.event_name != 'schedule'
     runs-on: [self-hosted, stm32mp1-ci]
     strategy:
       fail-fast: false
@@ -87,23 +92,23 @@ jobs:
                     open(sys.argv[2], 'w'))
           print(n, 'unpatched CVEs')
           EOF
-      - name: Publish the badge on the badges branch
+      - name: Publish the badge on the gh-pages branch
         working-directory: meta-stm32mp1-bsp
         run: |
-          if git fetch -q origin badges; then
-            git worktree add -B badges ../badges FETCH_HEAD
+          if git fetch -q origin gh-pages; then
+            git worktree add -B gh-pages ../gh-pages FETCH_HEAD
           else
-            git worktree add --orphan -b badges ../badges
+            git worktree add --orphan -b gh-pages ../gh-pages
           fi
-          cd ../badges
+          cd ../gh-pages
           cp ../cve.json cve.json
           git add cve.json
           if ! git diff --cached --quiet; then
-            git commit -q -m "chore(badges): update the unpatched CVE count"
-            git push origin badges
+            git commit -q -m "chore(pages): update the unpatched CVE count"
+            git push -q origin gh-pages
           fi
       - name: Clean up
         if: always()
         run: |
-          git -C meta-stm32mp1-bsp worktree remove --force ../badges || true
-          rm -rf build/tmp-* cve.json badges
+          git -C meta-stm32mp1-bsp worktree remove --force ../gh-pages || true
+          rm -rf build/tmp-* cve.json gh-pages

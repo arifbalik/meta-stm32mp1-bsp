@@ -1,10 +1,5 @@
 # yocto-check-layer, the boot chain (TF-A with OP-TEE and U-Boot in its FIP) for each kit, and on blacksail a CVE
 # check of the reference image, with the kas file of this branch.
-#
-# The jobs run on the maintainer's machine (a self-hosted runner with the label stm32mp1-ci), with its download
-# and shared state directories (DL_DIR, SSTATE_DIR in the runner's environment). There is no pull_request trigger:
-# on a public repository it would run anyone's code on that machine. Builds of both layers' runners take turns
-# through one lock file, and each job removes its build output when it ends.
 name: CI
 
 # master runs only on demand (gh workflow run CI --ref master): it follows the upstream master branches, which do
@@ -13,6 +8,7 @@ name: CI
 on:
   push:
     branches: [blacksail]
+  pull_request:
   schedule:
     - cron: '0 3 * * 1'
   workflow_dispatch:
@@ -24,51 +20,60 @@ env:
 jobs:
   check-layer:
     if: github.event_name != 'schedule'
-    runs-on: [self-hosted, stm32mp1-ci]
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
           path: meta-stm32mp1-bsp
+      - run: pip install kas
       - name: yocto-check-layer
         run: |
-          flock "$HOME/.cache/stm32mp1-ci.lock" kas-container shell "$KAS_FILE" -c '
+          kas-container shell "$KAS_FILE" -c '
             . /work/openembedded-core/oe-init-build-env /work/check-layer > /dev/null &&
             yocto-check-layer --no-auto-dependency \
               --machines stm32mp135f-dk stm32mp157f-dk2 stm32mp157f-ev1 \
               --dependency /work/meta-arm/meta-arm-toolchain /work/meta-arm/meta-arm /work/meta-stm32mp1 \
               -- /work/meta-stm32mp1-bsp'
-      - name: Clean up
-        if: always()
-        run: rm -rf check-layer
 
   boot-chain:
-    if: github.event_name != 'schedule'
-    runs-on: [self-hosted, stm32mp1-ci]
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         machine: [stm32mp135f-dk, stm32mp157f-dk2, stm32mp157f-ev1]
     steps:
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
       - uses: actions/checkout@v4
         with:
           path: meta-stm32mp1-bsp
+      - run: pip install kas
       - name: Build TF-A, OP-TEE and U-Boot
         run: |
-          KAS_MACHINE=${{ matrix.machine }} flock "$HOME/.cache/stm32mp1-ci.lock" \
-            kas-container build --target trusted-firmware-a "$KAS_FILE"
-      - name: Clean up
-        if: always()
-        run: rm -rf build/tmp-*
+          cat > meta-stm32mp1-bsp/kas/ci-mirrors.yml << 'EOF'
+          header:
+            version: 20
+          local_conf_header:
+            ci-mirrors: |
+              PREMIRRORS:prepend = " \
+                  git://.*/.* https://downloads.yoctoproject.org/mirror/sources/ \n \
+                  https?://.*/.* https://downloads.yoctoproject.org/mirror/sources/ \n"
+          EOF
+          KAS_MACHINE=${{ matrix.machine }} kas-container build --target trusted-firmware-a "$KAS_FILE:meta-stm32mp1-bsp/kas/ci-mirrors.yml"
 
   cve:
-    if: github.ref_name == 'blacksail'
-    runs-on: [self-hosted, stm32mp1-ci]
+    if: github.ref_name == 'blacksail' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
       - uses: actions/checkout@v4
         with:
           path: meta-stm32mp1-bsp
+      - run: pip install kas
       - name: CVE check of the reference image
         run: |
           cat > meta-stm32mp1-bsp/kas/ci-cve.yml << 'EOF'
@@ -77,8 +82,12 @@ jobs:
           local_conf_header:
             options: |
               DISTROOVERRIDES:append = ":dev:cve"
+            ci-mirrors: |
+              PREMIRRORS:prepend = " \
+                  git://.*/.* https://downloads.yoctoproject.org/mirror/sources/ \n \
+                  https?://.*/.* https://downloads.yoctoproject.org/mirror/sources/ \n"
           EOF
-          flock "$HOME/.cache/stm32mp1-ci.lock" kas-container build "$KAS_FILE:meta-stm32mp1-bsp/kas/ci-cve.yml"
+          kas-container build "$KAS_FILE:meta-stm32mp1-bsp/kas/ci-cve.yml"
       - name: Count the unpatched CVEs
         run: |
           report=$(ls -t build/tmp-*/deploy/images/stm32mp135f-dk/*.sbom-cve-check.yocto.json | head -1)
@@ -107,8 +116,3 @@ jobs:
             git commit -q -m "chore(pages): update the unpatched CVE count"
             git push -q origin gh-pages
           fi
-      - name: Clean up
-        if: always()
-        run: |
-          git -C meta-stm32mp1-bsp worktree remove --force ../gh-pages || true
-          rm -rf build/tmp-* cve.json gh-pages
